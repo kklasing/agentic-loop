@@ -59,30 +59,35 @@ native review decision and are cleared once acted on. With a separate machine
 identity authoring the PRs, the Approve / Request changes buttons work and the
 labels are never needed.
 
-### On a schedule
+### Keeping it running
 
-`.sandcastle/launchd/io.sunbytes.agentic-loop.plist` runs the loop every 15
-minutes so new issues get picked up and approved PRs get merged unattended:
+`.sandcastle/loop.sh` supervises: run, wait, run again — so new issues get picked
+up and approved PRs get merged without starting anything by hand.
 
 ```sh
-npm run schedule:install
+npm run loop                 # every 15 minutes, in the foreground
+npm run loop -- 300          # every 5 minutes
+npm run loop:detached        # same, in the background, logging to a file
 ```
 
-| Command                     | What it does                                                         |
-| --------------------------- | -------------------------------------------------------------------- |
-| `npm run sandcastle`        | Run once now, or exit quietly if a run is already in progress        |
-| `npm run schedule:install`  | Copy the plist and load the job — re-run it to apply plist edits     |
-| `npm run schedule:run-now`  | Trigger a run immediately instead of waiting for the interval        |
-| `npm run schedule:status`   | Job state, run count and last exit code                              |
-| `npm run schedule:logs`     | Follow `.sandcastle/logs/launchd.log`                                |
-| `npm run schedule:uninstall`| Unload the job and remove the installed plist                        |
+| Command                  | What it does                                                     |
+| ------------------------ | ---------------------------------------------------------------- |
+| `npm run sandcastle`     | One run now, or exit quietly if a run is already in progress      |
+| `npm run loop`           | Supervise in the foreground; Ctrl-C stops it                      |
+| `npm run loop:detached`  | Supervise in the background, logging to `.sandcastle/logs/loop.log` |
+| `npm run loop:logs`      | Follow that log                                                   |
+| `npm run loop:stop`      | Stop a detached supervisor                                        |
 
-Installing does not start a run — the job waits for its first interval, so
-loading it never immediately spends tokens or opens pull requests. Reinstalling
-unloads first, so it doubles as the reload after editing the plist (which resets
-the run counter). The plist pins absolute paths, so revisit its `PATH` after a
-node upgrade.
+Two locks, guarding different things. The supervisor holds
+`.sandcastle/.supervisor.lock` for its whole lifetime, so a second supervisor
+exits instead of doubling the schedule. Each run holds `.sandcastle/.loop.lock`,
+so a manual `npm run sandcastle` during an active cycle is refused rather than
+racing it. Both are advisory locks held by a live process, so a killed
+supervisor leaves nothing stale.
 
-Scheduled runs set `SANDCASTLE_REVIEW_WAIT_MINUTES=0`: the schedule is the poll,
-so a run exits as soon as it runs out of work rather than holding the lock while
-it waits on a reviewer.
+Stopping while a run is in flight lets that run finish first — abandoning it
+would orphan containers and worktrees. Stopping mid-wait is immediate.
+
+The supervisor sets `SANDCASTLE_REVIEW_WAIT_MINUTES=0`, since it is itself the
+poll: a run exits as soon as it runs out of work instead of holding the lock
+while it waits on a reviewer. Export your own value to override that.

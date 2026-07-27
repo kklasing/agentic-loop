@@ -2,3 +2,4 @@
 logs/
 worktrees/
 .loop.lock
+.supervisor.lock
