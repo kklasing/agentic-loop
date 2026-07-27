@@ -4,11 +4,13 @@ Here are the open issues in the repo:
 
 <issues-json>
 
-!`gh issue list --state open --limit 100 --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`
+!`gh issue list --state open --label ready-for-agent --limit 100 --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`
 
 </issues-json>
 
-The list above has already been filtered to issues ready for work.
+The query above only returns issues carrying the `ready-for-agent` label, which is this repo's signal that an issue is fully specified and safe to hand to an agent. Everything still being triaged, waiting on the reporter, or earmarked for a human is deliberately absent.
+
+If the list is empty, there is simply nothing ready for you — that is a normal outcome, not a problem to work around. Do not go looking for other issues.
 
 # ALREADY IN REVIEW
 
