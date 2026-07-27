@@ -37,7 +37,7 @@ gh pr comment {{EXISTING_PR}} --body "<what changed since the last review round>
 
 ## Title
 
-One conventional-commit style line, e.g. `feat: add rate limiting to the ingest endpoint`.
+One conventional-commit style line carrying the `RALPH,` marker, e.g. `feat: RALPH, add rate limiting to the ingest endpoint`. The pull request is squash-merged, so this title becomes the only commit on the base branch — the marker is what keeps agent-authored changes identifiable there. Nothing may precede the type.
 
 ## Body
 

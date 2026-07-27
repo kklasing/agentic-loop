@@ -59,6 +59,6 @@ _Avoid_: review, approval (a Verdict may also be a rejection)
 ## Flagged ambiguities
 
 - "loop" was used for three things — the **Harness**, the **Supervisor**'s schedule, and a single **Run**. Resolved: they are distinct; `npm run loop` starts a **Supervisor**.
-- Commit convention was split: three Harness prompts (implementer, reviser, conflict-resolver) demanded a `RALPH:` prefix while every hand-written commit is a conventional commit. Resolved: conventional commits for humans and agents alike, enforced by commitlint.
+- Commit convention was split: three Harness prompts (implementer, reviser, conflict-resolver) demanded a `RALPH:` prefix, which is not a conventional commit, while every hand-written commit is one. Resolved: conventional commits for humans and agents alike, enforced by commitlint, with agent-authored commits carrying a `RALPH,` marker inside the subject — `feat: RALPH, add the landing page`. The marker is deliberate and load-bearing: agent work must stay identifiable at a glance. It carries into the Pull Request title too, since squash-merging makes that title the only commit on the base branch.
 - Package manager was split: a committed `pnpm-lock.yaml` against `npm run` everywhere in the scripts, prompts and README. Resolved: npm.
 - "checks" was used for both the local hooks and CI. Resolved: both are the **Gate**; the difference is only where it runs.

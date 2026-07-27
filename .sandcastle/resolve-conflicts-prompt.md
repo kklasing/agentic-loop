@@ -18,7 +18,7 @@ Pull request #{{PR_NUMBER}} for branch `{{BRANCH}}` has been approved by a human
 2. For each conflict, read both sides and resolve it so that the behaviour **both** sides intended survives. Never resolve a conflict by discarding the other side's change wholesale.
 3. `git add` the resolved files and complete the merge.
 4. Run `npm run typecheck` and `npm run test`. Fix anything the merge broke.
-5. Commit the resolution. Prefix the message with `RALPH:` and list which files conflicted and how you resolved each one.
+5. Commit the resolution with a subject of the form `chore: RALPH, <what changed>` — a conventional commit, with `RALPH,` marking it as agent-authored, e.g. `chore: RALPH, merge {{TARGET_BRANCH}} and resolve conflicts`. Nothing may precede the type. In the body, list which files conflicted and how you resolved each one.
 
 # SCOPE
 

@@ -41,7 +41,17 @@ Before committing, run `npm run typecheck` and `npm run test` to ensure the test
 
 Make a git commit. The commit message must:
 
-1. Start with `RALPH:` prefix
+1. Have a subject of the form `<type>: RALPH, <what changed>` — a conventional
+   commit, with `RALPH,` marking it as agent-authored:
+
+   ```
+   feat: RALPH, add the landing page
+   ```
+
+   Pick the `<type>` that fits the work: `feat` for new behaviour, `fix` for a
+   defect, or one of `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`,
+   `style`, `revert`. Nothing may precede the type — `RALPH: feat, ...` and
+   `RALPH: ...` are both rejected by the commit hook.
 2. Include task completed + PRD reference
 3. Key decisions made
 4. Files changed

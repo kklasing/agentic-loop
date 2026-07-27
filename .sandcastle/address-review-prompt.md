@@ -26,7 +26,7 @@ Everything the reviewer wrote on the PR, including feedback from earlier review 
 2. **For each remaining point, decide.** Apply it if the reviewer is right. If you disagree, or the point is out of scope for this issue, leave the code as it is and say so in your reply — with your reasoning. Never silently ignore a point.
 3. **Change as little as possible.** Make the smallest change that satisfies each point. Do not refactor unrelated code, and do not expand the scope of the issue while you are in here.
 4. Run `npm run typecheck` and `npm run test` before committing.
-5. Commit with a `RALPH:` prefix, naming the feedback each commit addresses.
+5. Commit with a subject of the form `<type>: RALPH, <what changed>` — a conventional commit, with `RALPH,` marking it as agent-authored, e.g. `fix: RALPH, validate the empty-cart case the reviewer flagged`. Use the type that fits what you changed in response, usually `fix` or `refactor`. Nothing may precede the type. Name the feedback each commit addresses.
 
 Follow the coding standards in @.sandcastle/CODING_STANDARDS.md.
 
