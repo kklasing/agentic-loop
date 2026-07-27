@@ -16,6 +16,11 @@
   "main": "index.js",
   "scripts": {
     "sandcastle": "./.sandcastle/run.sh",
+    "schedule:install": "mkdir -p .sandcastle/logs && cp .sandcastle/launchd/io.sunbytes.agentic-loop.plist ~/Library/LaunchAgents/ && launchctl bootout gui/$(id -u)/io.sunbytes.agentic-loop 2>/dev/null; launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.sunbytes.agentic-loop.plist",
+    "schedule:uninstall": "launchctl bootout gui/$(id -u)/io.sunbytes.agentic-loop; rm -f ~/Library/LaunchAgents/io.sunbytes.agentic-loop.plist",
+    "schedule:status": "launchctl print gui/$(id -u)/io.sunbytes.agentic-loop",
+    "schedule:run-now": "launchctl kickstart -p gui/$(id -u)/io.sunbytes.agentic-loop",
+    "schedule:logs": "tail -f .sandcastle/logs/launchd.log",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {

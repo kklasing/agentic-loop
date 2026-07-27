@@ -65,15 +65,23 @@ labels are never needed.
 minutes so new issues get picked up and approved PRs get merged unattended:
 
 ```sh
-mkdir -p .sandcastle/logs   # launchd opens the log before it runs anything
-cp .sandcastle/launchd/io.sunbytes.agentic-loop.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.sunbytes.agentic-loop.plist
+npm run schedule:install
 ```
 
-It will not run at load — use `launchctl kickstart -p gui/$(id -u)/io.sunbytes.agentic-loop`
-for that. Logs land in `.sandcastle/logs/launchd.log`, and
-`launchctl bootout gui/$(id -u)/io.sunbytes.agentic-loop` stops it. The plist
-pins absolute paths, so revisit its `PATH` after a node upgrade.
+| Command                     | What it does                                                         |
+| --------------------------- | -------------------------------------------------------------------- |
+| `npm run sandcastle`        | Run once now, or exit quietly if a run is already in progress        |
+| `npm run schedule:install`  | Copy the plist and load the job — re-run it to apply plist edits     |
+| `npm run schedule:run-now`  | Trigger a run immediately instead of waiting for the interval        |
+| `npm run schedule:status`   | Job state, run count and last exit code                              |
+| `npm run schedule:logs`     | Follow `.sandcastle/logs/launchd.log`                                |
+| `npm run schedule:uninstall`| Unload the job and remove the installed plist                        |
+
+Installing does not start a run — the job waits for its first interval, so
+loading it never immediately spends tokens or opens pull requests. Reinstalling
+unloads first, so it doubles as the reload after editing the plist (which resets
+the run counter). The plist pins absolute paths, so revisit its `PATH` after a
+node upgrade.
 
 Scheduled runs set `SANDCASTLE_REVIEW_WAIT_MINUTES=0`: the schedule is the poll,
 so a run exits as soon as it runs out of work rather than holding the lock while
