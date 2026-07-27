@@ -10,9 +10,17 @@ Here are the open issues in the repo:
 
 The list above has already been filtered to issues ready for work.
 
+# ALREADY IN REVIEW
+
+These issues already have an open pull request — either waiting on a human reviewer or being revised after review:
+
+{{ISSUES_IN_REVIEW}}
+
+They are out of scope for this plan. The orchestrator is already tracking them, and re-planning one would fight it for the branch.
+
 # TASK
 
-Analyze the open issues and build a dependency graph. For each issue, determine whether it **blocks** or **is blocked by** any other open issue.
+Analyze the open issues and build a dependency graph. Ignore every issue listed under ALREADY IN REVIEW. For each issue, determine whether it **blocks** or **is blocked by** any other open issue.
 
 An issue B is **blocked by** issue A if:
 
@@ -21,6 +29,8 @@ An issue B is **blocked by** issue A if:
 - B's requirements depend on a decision or API shape that A will establish
 
 An issue is **unblocked** if it has zero blocking dependencies on other open issues.
+
+Issues under review still block. Their code is not on `{{TARGET_BRANCH}}` until a human approves and the pull request merges, so an issue that depends on one of them is blocked — even though the work looks done.
 
 For each unblocked issue, assign a branch name using the exact format `sandcastle/issue-{id}` (no slug or other suffix). This must be deterministic so that re-planning the same issue always produces the same branch name and accumulated progress is preserved.
 
@@ -32,6 +42,8 @@ Output your plan as a JSON object wrapped in `<plan>` tags:
 {"issues": [{"id": "42", "title": "Fix auth bug", "branch": "sandcastle/issue-42"}]}
 </plan>
 
-Include only unblocked issues. If every issue is blocked, include the single highest-priority candidate (the one with the fewest or weakest dependencies).
+Include only unblocked issues, and never an issue listed under ALREADY IN REVIEW.
+
+If every remaining issue is blocked by an issue that is under review, output an empty plan: `<plan>{"issues": []}</plan>`. The orchestrator will wait for the reviewer rather than start work on top of code that may still change. Only when issues are blocked purely among themselves — with nothing under review — should you include the single highest-priority candidate (the one with the fewest or weakest dependencies) to break the deadlock.
 
 Always emit the `<plan>` tags, even when there is nothing to do. If there are no issues to work on at all, output `<plan>{"issues": []}</plan>` so the run can exit cleanly.
