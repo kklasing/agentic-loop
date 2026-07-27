@@ -2,6 +2,7 @@
   "name": "agentic-loop",
   "version": "1.0.0",
   "description": "",
+  "private": true,
   "homepage": "https://github.com/kklasing/agentic-loop#readme",
   "bugs": {
     "url": "https://github.com/kklasing/agentic-loop/issues"
@@ -12,20 +13,52 @@
   },
   "license": "ISC",
   "author": "",
-  "type": "commonjs",
-  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky",
     "sandcastle": "./.sandcastle/run.sh",
     "loop": "./.sandcastle/loop.sh",
     "loop:detached": "mkdir -p .sandcastle/logs && nohup ./.sandcastle/loop.sh > .sandcastle/logs/loop.log 2>&1 & echo \"sandcastle: supervising in the background — npm run loop:logs to watch\"",
     "loop:logs": "tail -f .sandcastle/logs/loop.log",
-    "loop:stop": "pkill -f '.sandcastle/loop.sh' && echo 'sandcastle: signalled the supervisor — it exits once any run in flight finishes' || echo 'sandcastle: no supervisor was running'",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "loop:stop": "pkill -f '.sandcastle/loop.sh' && echo 'sandcastle: signalled the supervisor — it exits once any run in flight finishes' || echo 'sandcastle: no supervisor was running'"
   },
   "devDependencies": {
-    "@ai-hero/sandcastle": "^0.12.0"
+    "@ai-hero/sandcastle": "^0.12.0",
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.4",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.2.12",
+    "husky": "^9.1.7",
+    "jsdom": "^30.0.0",
+    "lint-staged": "^17.2.0",
+    "postcss": "^8.5.23",
+    "prettier": "^3.9.6",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
+    "next": "^16.2.12",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
     "zod": "^4.4.3"
   }
 }

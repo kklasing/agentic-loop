@@ -1,4 +1,6 @@
-FROM node:22-bookworm
+# Node is pinned in .nvmrc; keep this major in step with it and with CI so a
+# Sandbox exercises the Gate on the same Node the host and CI reproduce it on.
+FROM node:24-bookworm
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \

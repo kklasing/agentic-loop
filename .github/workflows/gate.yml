@@ -1,0 +1,36 @@
+name: Gate
+
+# The Gate as CI: the same type check, lint and test every actor runs, plus a
+# production build and a formatting check that only run here. Advisory by design
+# — it is not a required status check and adds no branch protection, so the
+# maintainer's approval label stays the only thing that merges anything. A red
+# Gate is information for the human, never an instruction to the Harness.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A revised branch should not queue behind the review of its own previous state.
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # One install for the whole job rather than one per check.
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      # Build catches server/client boundary and route-export errors the type
+      # check alone does not; format:check catches code committed with the hooks
+      # bypassed.
+      - run: npm run build
+      - run: npm run format:check

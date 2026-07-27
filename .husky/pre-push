@@ -1,0 +1,4 @@
+# The Gate at push time. The hook only forwards git's pre-push stdin contract
+# to the standalone script, which checks the commits actually being pushed —
+# not whatever happens to be in the working tree. See docs/adr/0001.
+node scripts/pre-push-gate.mjs

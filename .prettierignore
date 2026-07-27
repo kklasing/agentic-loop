@@ -1,0 +1,20 @@
+node_modules
+.next
+out
+coverage
+
+# Generated / vendored lockfiles
+package-lock.json
+skills-lock.json
+
+# Harness — orchestration and model-input prompt files, not Product code
+.sandcastle
+
+# Vendored skills — must stay byte-identical to skills-lock.json
+.agents
+
+# Hand-authored prose, left as written
+README.md
+CONTEXT.md
+CLAUDE.md
+docs
