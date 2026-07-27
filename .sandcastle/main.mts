@@ -83,8 +83,21 @@ const REVIEWERS: string[] = [];
 
 // Phase 4 polling: how often to re-read PR state, and how long to keep waiting
 // for a human before giving up and exiting.
+//
+// Set SANDCASTLE_REVIEW_WAIT_MINUTES=0 to exit as soon as there is nothing left
+// to do instead of waiting. That is what a scheduled run wants: the schedule is
+// the poll, and a run that sits waiting for a human holds the lock in
+// .sandcastle/run.sh, blocking the next run from picking up new issues.
 const POLL_INTERVAL_SECONDS = 60;
-const REVIEW_WAIT_MINUTES = 120;
+const REVIEW_WAIT_MINUTES = Number(
+  process.env.SANDCASTLE_REVIEW_WAIT_MINUTES ?? 120,
+);
+
+if (!Number.isFinite(REVIEW_WAIT_MINUTES) || REVIEW_WAIT_MINUTES < 0) {
+  throw new Error(
+    `SANDCASTLE_REVIEW_WAIT_MINUTES must be a non-negative number, got "${process.env.SANDCASTLE_REVIEW_WAIT_MINUTES}"`,
+  );
+}
 
 // Hooks run inside the sandbox before the agent starts each iteration.
 // npm install ensures the sandbox always has fresh dependencies.
@@ -828,6 +841,13 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     // -----------------------------------------------------------------------
     if (inReview.length === 0) {
       console.log("No unblocked issues and no open pull requests. Exiting.");
+      break;
+    }
+
+    if (REVIEW_WAIT_MINUTES === 0) {
+      console.log(
+        `\nNothing left to do. ${inReview.length} pull request(s) are with their reviewer — exiting for the next scheduled run to pick up.`,
+      );
       break;
     }
 

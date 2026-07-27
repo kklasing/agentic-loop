@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs the Sandcastle loop every 15 minutes so new ready-for-agent issues get
+  picked up, and approved pull requests get merged, without anyone starting it
+  by hand.
+
+  Overlap is guarded twice over: launchd will not run a second copy of a job
+  that is still running, and .sandcastle/run.sh holds an exclusive lock for the
+  duration of the run, which also covers runs started manually.
+
+  Install:
+    cp .sandcastle/launchd/io.sunbytes.agentic-loop.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.sunbytes.agentic-loop.plist
+
+  Run once immediately, without waiting for the interval:
+    launchctl kickstart -p gui/$(id -u)/io.sunbytes.agentic-loop
+
+  Status, then logs:
+    launchctl print gui/$(id -u)/io.sunbytes.agentic-loop
+    tail -f .sandcastle/logs/launchd.log
+
+  Stop:
+    launchctl bootout gui/$(id -u)/io.sunbytes.agentic-loop
+
+  Paths are absolute because launchd resolves nothing — no shell, no PATH, no
+  working directory. Re-check PATH below after a node upgrade: run.sh falls back
+  to globbing ~/.nvm, but the pinned path is what makes start-up predictable.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>io.sunbytes.agentic-loop</string>
+
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/kklasing/workspace/kklasing/agentic-loop/.sandcastle/run.sh</string>
+	</array>
+
+	<key>WorkingDirectory</key>
+	<string>/Users/kklasing/workspace/kklasing/agentic-loop</string>
+
+	<key>StartInterval</key>
+	<integer>900</integer>
+
+	<!-- False on purpose: loading the job should not immediately spend tokens
+	     and open pull requests. Use launchctl kickstart when you want that. -->
+	<key>RunAtLoad</key>
+	<false/>
+
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/Users/kklasing/.nvm/versions/node/v24.12.0/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<!-- The schedule is the poll. A scheduled run must not sit waiting on a
+		     human reviewer, because it would hold the lock and stop the next run
+		     from picking up new issues. -->
+		<key>SANDCASTLE_REVIEW_WAIT_MINUTES</key>
+		<string>0</string>
+	</dict>
+
+	<key>StandardOutPath</key>
+	<string>/Users/kklasing/workspace/kklasing/agentic-loop/.sandcastle/logs/launchd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/kklasing/workspace/kklasing/agentic-loop/.sandcastle/logs/launchd.log</string>
+
+	<!-- Never restart on exit: a finished run is a success, and a failed one
+	     should wait for the next interval rather than spin. -->
+	<key>KeepAlive</key>
+	<false/>
+
+	<!-- Agents inherit the low-priority I/O of a background job by default;
+	     this keeps a run from making the machine feel sluggish. -->
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>5</integer>
+</dict>
+</plist>
