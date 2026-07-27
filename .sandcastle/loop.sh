@@ -19,8 +19,8 @@
 # goes stale if this script is killed.
 #
 # Usage:
-#   npm run loop                     # every 15 minutes, in the foreground
-#   npm run loop -- 300              # every 5 minutes
+#   npm run loop                     # every 5 minutes, in the foreground
+#   npm run loop -- 900              # every 15 minutes
 #   npm run loop:detached            # in the background, logging to a file
 #   npm run loop:stop                # stop a detached supervisor
 #
@@ -36,7 +36,7 @@ set -eu
 REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$REPO_ROOT"
 
-INTERVAL=${1:-${SANDCASTLE_INTERVAL_SECONDS:-900}}
+INTERVAL=${1:-${SANDCASTLE_INTERVAL_SECONDS:-300}}
 
 case $INTERVAL in
   '' | *[!0-9]*) echo "sandcastle: interval must be whole seconds, got '$INTERVAL'" >&2; exit 1 ;;
@@ -58,8 +58,8 @@ if ! lockf -t 0 9; then
 fi
 
 # The sleep runs in the background and is waited on, because a shell defers
-# traps until the foreground child finishes: a plain `sleep 900` would make a
-# stop signal take up to fifteen minutes to be noticed. `wait` is interrupted
+# traps until the foreground child finishes: a plain `sleep 300` would leave a
+# stop signal unnoticed until the wait was over. `wait` is interrupted
 # by a signal, so the trap fires straight away and takes the sleep down with it.
 #
 # A signal arriving during an actual run is still deferred until that run

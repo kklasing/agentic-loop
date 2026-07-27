@@ -65,8 +65,8 @@ labels are never needed.
 up and approved PRs get merged without starting anything by hand.
 
 ```sh
-npm run loop                 # every 15 minutes, in the foreground
-npm run loop -- 300          # every 5 minutes
+npm run loop                 # every 5 minutes, in the foreground
+npm run loop -- 900          # every 15 minutes
 npm run loop:detached        # same, in the background, logging to a file
 ```
 
