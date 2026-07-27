@@ -1,0 +1,26 @@
+{
+  "name": "agentic-loop",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/kklasing/agentic-loop#readme",
+  "bugs": {
+    "url": "https://github.com/kklasing/agentic-loop/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kklasing/agentic-loop.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@ai-hero/sandcastle": "^0.12.0"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  }
+}
