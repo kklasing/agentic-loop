@@ -9,7 +9,9 @@
   that is still running, and .sandcastle/run.sh holds an exclusive lock for the
   duration of the run, which also covers runs started manually.
 
-  Install:
+  Install (the log directory must exist first — launchd opens the log before it
+  runs anything, and .sandcastle/logs/ is gitignored):
+    mkdir -p .sandcastle/logs
     cp .sandcastle/launchd/io.sunbytes.agentic-loop.plist ~/Library/LaunchAgents/
     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.sunbytes.agentic-loop.plist
 

@@ -65,6 +65,7 @@ labels are never needed.
 minutes so new issues get picked up and approved PRs get merged unattended:
 
 ```sh
+mkdir -p .sandcastle/logs   # launchd opens the log before it runs anything
 cp .sandcastle/launchd/io.sunbytes.agentic-loop.plist ~/Library/LaunchAgents/
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.sunbytes.agentic-loop.plist
 ```
