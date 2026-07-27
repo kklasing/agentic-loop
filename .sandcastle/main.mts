@@ -99,16 +99,27 @@ if (!Number.isFinite(REVIEW_WAIT_MINUTES) || REVIEW_WAIT_MINUTES < 0) {
   );
 }
 
-// Hooks run inside the sandbox before the agent starts each iteration.
-// npm install ensures the sandbox always has fresh dependencies.
-const hooks = {
-  sandbox: { onSandboxReady: [{ command: "npm install" }] },
+// Hooks run inside the sandbox once it is ready, before the agent starts.
+//
+// `npm ci` rather than `npm install`: it installs exactly what package-lock.json
+// pins, and it fails loudly if the lock and package.json have drifted instead of
+// quietly rewriting the lock inside a sandbox whose only job is one issue.
+//
+// Only sandboxes that own a git worktree may install anything. A run given no
+// branch falls back to sandcastle's "head" branch strategy, which bind-mounts
+// this working directory itself rather than a copy — so an install hook there
+// runs against the live repo and overwrites the node_modules the host is
+// currently executing main.mts from.
+const worktreeHooks = {
+  sandbox: {
+    onSandboxReady: [{ command: "npm ci" }],
+  },
 };
 
-// Copy node_modules from the host into the worktree before each sandbox
-// starts. Avoids a full npm install from scratch; the hook above handles
-// platform-specific binaries and any packages added since the last copy.
-const copyToWorktree = ["node_modules"];
+// The host's node_modules is deliberately not copied into the worktree. It is
+// built for the host's platform, while the sandbox is linux — and `npm ci`
+// deletes node_modules and reinstalls from the lock regardless, so copying it in
+// buys nothing.
 
 // ---------------------------------------------------------------------------
 // Host-side git and GitHub helpers
@@ -544,8 +555,7 @@ const resolveConflicts = async (pr: OwnedPr) => {
   const sandbox = await sandcastle.createSandbox({
     branch: pr.branch,
     sandbox: podman(),
-    hooks,
-    copyToWorktree,
+    hooks: worktreeHooks,
   });
 
   try {
@@ -592,8 +602,7 @@ const addressReviewFeedback = async (pr: OwnedPr) => {
   const sandbox = await sandcastle.createSandbox({
     branch: pr.branch,
     sandbox: podman(),
-    hooks,
-    copyToWorktree,
+    hooks: worktreeHooks,
   });
 
   try {
@@ -636,8 +645,7 @@ const workIssue = async (issue: PlannedIssue): Promise<boolean> => {
   const sandbox = await sandcastle.createSandbox({
     branch: issue.branch,
     sandbox: podman(),
-    hooks,
-    copyToWorktree,
+    hooks: worktreeHooks,
   });
 
   try {
@@ -798,7 +806,9 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   const inReview = await listOwnedPrs();
 
   const plan = await sandcastle.run({
-    hooks,
+    // No install hook: this run has no branch, so sandcastle's default "head"
+    // strategy bind-mounts the live working directory instead of a worktree.
+    // The planner only reads issues through `gh`, so it needs no dependencies.
     sandbox: podman(),
     name: "planner",
     // One iteration is enough: the planner just needs to read and reason,
