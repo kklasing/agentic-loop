@@ -6,3 +6,14 @@ node_modules/
 
 # OS / editor cruft
 .DS_Store
+
+# Next.js
+/.next/
+/out/
+
+# Testing
+/coverage/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts

@@ -365,15 +365,18 @@ const findPrNumberForBranch = async (
 // while the sandbox is still open. Switching to an isolated provider (which
 // merges back only on close) would mean moving these calls after close().
 //
-// Deliberately a plain fast-forward push, never a forced one. A rejection here
-// means origin holds commits this branch does not — a human pushed a fixup to
-// the PR — and quietly overwriting their work is far worse than stopping.
+// Deliberately a plain fast-forward push, never a forced one. Two very
+// different things can reject it, and the error below must not assume either:
+// the pre-push Gate refusing the commits being pushed (the hook declines the
+// push before it leaves the host — see docs/adr/0001), or origin holding
+// commits this branch does not, e.g. a human pushed a fixup to the PR. Quietly
+// forcing past the second is far worse than stopping.
 const pushBranch = async (branch: string) => {
   try {
     await git("push", "origin", `${branch}:${branch}`);
   } catch (error) {
     throw new Error(
-      `pushing ${branch} was rejected. origin/${branch} probably has commits this branch does not — merge them in by hand before re-running.\n${error}`,
+      `pushing ${branch} was rejected. Either the pre-push Gate refused the commits being pushed, or origin/${branch} has commits this branch does not — read the output below to tell which, then fix the Gate failure or merge origin in by hand before re-running.\n${error}`,
     );
   }
 };
